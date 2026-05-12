@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon profil{% endblock %}
+{% block navbar_class %}navbar-inner{% endblock %}
+
+{% block content %}
+<div class="user-layout">
+
+    <!-- ── Sidebar ── -->
+    {% include 'user/_sidebar.html.twig' with {active: 'profile'} %}
+
+    <!-- ── Edit form ── -->
+    <div>
+        <div class="settings-card">
+            <h2 style="font-size:var(--text-xl);font-weight:700;color:var(--text);margin-bottom:2rem;">Modifier mon profil</h2>
+
+            {{ form_start(form, {attr: {enctype: 'multipart/form-data', novalidate: 'novalidate'}}) }}
+
+            <!-- Profile photo -->
+            <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap;">
+                {% if user.profilePhoto %}
+                    <img src="{{ asset('assets/photos/' ~ user.profilePhoto) }}"
+                         alt="{{ user.firstName }}"
+                         style="width:80px;height:80px;border-radius:50%;object-fit:cover;">
+                {% else %}
+                    <div style="width:80px;height:80px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;">
+                        {{ user.firstName|first|upper }}{{ user.lastName|first|upper }}
+                    </div>
+                {% endif %}
+                <div>
+                    <p style="font-weight:600;margin-bottom:0.5rem;">Photo de profil</p>
+                    {{ form_widget(form.profilePhotoFile, {attr: {class: 'form-control', style: 'padding:8px;'}}) }}
+                    {{ form_errors(form.profilePhotoFile) }}
+                    <p style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">JPG, PNG ou WEBP — max 2 Mo</p>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+                <div>
+                    {{ form_label(form.firstName) }}
+                    {{ form_widget(form.firstName) }}
+                    {{ form_errors(form.firstName) }}
+                </div>
+                <div>
+                    {{ form_label(form.lastName) }}
+                    {{ form_widget(form.lastName) }}
+                    {{ form_errors(form.lastName) }}
+                </div>
+                <div>
+                    {{ form_label(form.phone) }}
+                    {{ form_widget(form.phone) }}
+                    {{ form_errors(form.phone) }}
+                </div>
+                <div>
+                    {{ form_label(form.city) }}
+                    {{ form_widget(form.city) }}
+                    {{ form_errors(form.city) }}
+                </div>
+            </div>
+
+            <div style="margin-bottom:1.5rem;">
+                {{ form_label(form.bio) }}
+                {{ form_widget(form.bio) }}
+                {{ form_errors(form.bio) }}
+            </div>
+
+            <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save" aria-hidden="true"></i>
+                    Sauvegarder
+                </button>
+                <a href="{{ path('user_profile') }}" class="btn-outline">Annuler</a>
+            </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+
+{% block stylesheets %}
+<style>
+.form-control { width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;font-size:0.95rem;transition:border-color 0.2s; }
+.form-control:focus { outline:none;border-color:var(--primary); }
+label { font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:6px;display:block; }
+</style>
+{% endblock %}
+{% endblock %}

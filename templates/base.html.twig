@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HomeService{% endblock %} — Vos professionnels à domicile</title>
+    <meta name="description" content="{% block description %}HomeService connecte les particuliers avec les meilleurs professionnels de services à domicile en Tunisie.{% endblock %}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/components.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
+
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+
+    <!-- Navbar -->
+    {% set current_route = app.request.attributes.get('_route') %}
+    <nav class="navbar {% block navbar_class %}{% endblock %}" id="navbar" role="navigation" aria-label="Navigation principale">
+        <div class="container">
+            <!-- Logo -->
+            <a class="navbar-brand" href="{{ path('home') }}" aria-label="HomeService — Accueil">
+                <i class="fas fa-home" aria-hidden="true"></i>
+                HomeService
+            </a>
+
+            <!-- Nav links -->
+            <ul class="nav-links" id="navLinks" role="list">
+                <li>
+                    <a href="{{ path('home') }}" class="{{ current_route == 'home' ? 'active' : '' }}">
+                        Accueil
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('professional_list') }}" class="{{ current_route starts with 'professional' ? 'active' : '' }}">
+                        Professionnels
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('contact') }}" class="{{ current_route == 'contact' ? 'active' : '' }}">
+                        Contact
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Actions -->
+            <div class="navbar-actions">
+                <!-- Dark mode toggle -->
+                <button class="theme-toggle" id="themeToggle" aria-label="Basculer le thème" title="Changer de thème">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
+                </button>
+
+                {% if app.user %}
+                    {# Logged-in user menu #}
+                    <div class="user-menu">
+                        <button class="user-avatar-btn" aria-expanded="false" aria-haspopup="true" aria-label="Menu utilisateur">
+                            {% if app.user.profilePhoto %}
+                                <img src="{{ asset('assets/photos/' ~ app.user.profilePhoto) }}"
+                                     alt="{{ app.user.firstName }}"
+                                     style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                            {% else %}
+                                <div class="user-avatar-circle">
+                                    {{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}
+                                </div>
+                            {% endif %}
+                            <span class="user-name">{{ app.user.firstName }}</span>
+                            <i class="fas fa-chevron-down chevron-icon" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu" role="menu">
+                            <a href="{{ path('user_profile') }}" role="menuitem"><i class="fas fa-user"></i> Mon profil</a>
+                            <a href="{{ path('user_bookings') }}" role="menuitem"><i class="fas fa-calendar-check"></i> Mes réservations</a>
+                            <a href="{{ path('user_settings') }}" role="menuitem"><i class="fas fa-cog"></i> Paramètres</a>
+                            <hr>
+                            <a href="{{ path('app_logout') }}" class="logout-link" role="menuitem">
+                                <i class="fas fa-sign-out-alt"></i> Se déconnecter
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    {# Guest auth buttons #}
+                    <a href="{{ path('app_login') }}" class="btn-outline nav-btn-outline">Connexion</a>
+                    <a href="{{ path('app_register') }}" class="btn-primary nav-btn-primary">S'inscrire</a>
+                {% endif %}
+
+                <!-- Hamburger -->
+                <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="navLinks" aria-label="Ouvrir le menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main>
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash-message flash-{{ type }}" role="alert" style="position:fixed;top:80px;right:20px;z-index:9999;max-width:400px;padding:14px 20px;border-radius:var(--radius);box-shadow:var(--shadow-hover);font-weight:500;background:{{ type == 'success' ? '#d1fae5' : (type == 'error' ? '#fee2e2' : '#dbeafe') }};color:{{ type == 'success' ? '#065f46' : (type == 'error' ? '#991b1b' : '#1e40af') }};display:flex;align-items:center;gap:10px;animation:fadeInUp 0.4s ease;">
+                    <i class="fas {{ type == 'success' ? 'fa-check-circle' : (type == 'error' ? 'fa-exclamation-circle' : 'fa-info-circle') }}"></i>
+                    {{ message }}
+                    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;margin-left:auto;font-size:1.1rem;opacity:0.6;">&times;</button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- About -->
+                <div>
+                    <div class="footer-brand">
+                        <i class="fas fa-home" aria-hidden="true"></i>
+                        HomeService
+                    </div>
+                    <p class="footer-desc">La plateforme qui connecte les particuliers avec les meilleurs professionnels de services à domicile en Tunisie.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+                        <a href="#" class="social-link" aria-label="Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+                        <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                        <a href="#" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+
+                <!-- Services -->
+                <div class="footer-col">
+                    <h4>Services</h4>
+                    <ul class="footer-links" role="list">
+                        <li><a href="{{ path('professional_list', {category: 'plomberie'}) }}">Plomberie</a></li>
+                        <li><a href="{{ path('professional_list', {category: 'electricite'}) }}">Électricité</a></li>
+                        <li><a href="{{ path('professional_list', {category: 'bricolage'}) }}">Bricolage</a></li>
+                        <li><a href="{{ path('professional_list', {category: 'mecanique'}) }}">Mécanique</a></li>
+                        <li><a href="{{ path('professional_list', {category: 'jardinage'}) }}">Jardinage</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div class="footer-col">
+                    <h4>Entreprise</h4>
+                    <ul class="footer-links" role="list">
+                        <li><a href="#">À propos</a></li>
+                        <li><a href="#">Carrières</a></li>
+                        <li><a href="#">Presse</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="{{ path('contact') }}">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div class="footer-col">
+                    <h4>Légal</h4>
+                    <ul class="footer-links" role="list">
+                        <li><a href="#">Conditions d'utilisation</a></li>
+                        <li><a href="#">Confidentialité</a></li>
+                        <li><a href="#">Cookies</a></li>
+                        <li><a href="#">Mentions légales</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; {{ 'now'|date('Y') }} HomeService. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Retour en haut de page" title="Retour en haut">
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <!-- Toast container -->
+    <div class="toast-container" role="status" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script src="{{ asset('js/main.js') }}?v=2"></script>
+    <script src="{{ asset('js/animations.js') }}"></script>
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

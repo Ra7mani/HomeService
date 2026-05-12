@@ -1,0 +1,122 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block navbar_class %}navbar-inner{% endblock %}
+
+{% block content %}
+<div class="auth-page" style="margin-top: 70px;">
+
+    {# ── LEFT PANEL ── #}
+    <div class="auth-left">
+        <div class="floating-icons-container" aria-hidden="true">
+            <div class="floating-icon float-1"><i class="fas fa-faucet"></i></div>
+            <div class="floating-icon float-2"><i class="fas fa-bolt"></i></div>
+            <div class="floating-icon float-3"><i class="fas fa-broom"></i></div>
+            <div class="floating-icon float-4"><i class="fas fa-paint-roller"></i></div>
+        </div>
+
+        <div class="auth-left-content">
+            <div class="auth-logo auth-logo-icon">
+                <i class="fas fa-home"></i>
+            </div>
+            <h1 class="auth-brand">HomeService</h1>
+            <p class="auth-tagline">Trouvez le professionnel qu'il vous faut</p>
+
+            <ul class="auth-features">
+                <li>Des professionnels vérifiés</li>
+                <li>Réservation en quelques clics</li>
+                <li>Satisfaction garantie</li>
+            </ul>
+        </div>
+    </div>
+
+    {# ── RIGHT PANEL ── #}
+    <div class="auth-right">
+        <div class="auth-form-wrap animate-in">
+
+            <h1 class="auth-heading">Bon retour 👋</h1>
+            <p class="auth-subtitle">Connectez-vous à votre compte</p>
+
+            {# Flash messages #}
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            {# Auth error #}
+            {% if error %}
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    {% if error.messageKey == 'Invalid credentials.' %}
+                        Email ou mot de passe incorrect.
+                    {% else %}
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <form action="{{ path('app_login') }}" method="post" id="login-form" novalidate>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                {# Email #}
+                <div class="form-group">
+                    <span class="input-icon"><i class="fas fa-envelope"></i></span>
+                    <input
+                        type="email"
+                        id="inputEmail"
+                        name="_username"
+                        value="{{ last_username }}"
+                        placeholder=" "
+                        autocomplete="email"
+                        class="form-input"
+                        required
+                    >
+                    <label for="inputEmail" class="form-label">Adresse email</label>
+                </div>
+
+                {# Password #}
+                <div class="form-group">
+                    <span class="input-icon"><i class="fas fa-lock"></i></span>
+                    <input
+                        type="password"
+                        id="inputPassword"
+                        name="_password"
+                        placeholder=" "
+                        autocomplete="current-password"
+                        class="form-input"
+                        required
+                    >
+                    <label for="inputPassword" class="form-label">Mot de passe</label>
+                    <button type="button" class="toggle-password" aria-label="Afficher/masquer le mot de passe">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+
+                {# Remember me + forgot #}
+                <div class="auth-options">
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="_remember_me">
+                        <span class="checkmark"></span>
+                        Se souvenir de moi
+                    </label>
+                    <a href="#" class="forgot-link">Mot de passe oublié ?</a>
+                </div>
+
+                <button type="submit" class="btn-auth-submit" id="login-submit">
+                    <span class="btn-text">Se connecter</span>
+                    <span class="btn-spinner" style="display:none;"><i class="fas fa-spinner fa-spin"></i></span>
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Pas encore de compte ?
+                <a href="{{ path('app_register') }}">Créer un compte</a>
+            </p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

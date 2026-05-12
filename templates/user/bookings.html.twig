@@ -1,0 +1,164 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+{% block navbar_class %}navbar-inner{% endblock %}
+
+{% block content %}
+<div class="user-layout">
+
+    <!-- ── Sidebar ── -->
+    {% include 'user/_sidebar.html.twig' with {active: 'bookings'} %}
+
+    <!-- ── Bookings content ── -->
+    <div>
+        <div style="margin-bottom:2rem;">
+            <h2 style="font-size:var(--text-xl);font-weight:700;color:var(--text);margin-bottom:0.5rem;">Mes réservations</h2>
+            <p style="color:var(--text-muted);">Gérez toutes vos réservations de services à domicile</p>
+        </div>
+
+        <!-- Tab buttons -->
+        <div class="tab-buttons" role="tablist">
+            <button class="tab-btn active" data-tab="all" role="tab">
+                Toutes <span style="background:var(--border);color:var(--text);padding:1px 8px;border-radius:20px;font-size:0.75rem;margin-left:4px;">{{ grouped.all|length }}</span>
+            </button>
+            <button class="tab-btn" data-tab="pending" role="tab">
+                En attente <span style="background:#fef3c7;color:#d97706;padding:1px 8px;border-radius:20px;font-size:0.75rem;margin-left:4px;">{{ grouped.pending|length }}</span>
+            </button>
+            <button class="tab-btn" data-tab="confirmed" role="tab">
+                Confirmées <span style="background:#d1fae5;color:#059669;padding:1px 8px;border-radius:20px;font-size:0.75rem;margin-left:4px;">{{ grouped.confirmed|length }}</span>
+            </button>
+            <button class="tab-btn" data-tab="completed" role="tab">
+                Terminées <span style="background:#dbeafe;color:#2563eb;padding:1px 8px;border-radius:20px;font-size:0.75rem;margin-left:4px;">{{ grouped.completed|length }}</span>
+            </button>
+            <button class="tab-btn" data-tab="cancelled" role="tab">
+                Annulées <span style="background:#fee2e2;color:#dc2626;padding:1px 8px;border-radius:20px;font-size:0.75rem;margin-left:4px;">{{ grouped.cancelled|length }}</span>
+            </button>
+        </div>
+
+        {% macro bookingCard(booking) %}
+            <div class="user-booking-item">
+                <!-- Professional photo -->
+                <img
+                    src="{{ booking.professional.photo }}"
+                    alt="{{ booking.professional.firstName }}"
+                    class="booking-pro-photo"
+                    onerror="this.src='https://ui-avatars.com/api/?name={{ booking.professional.firstName }}+{{ booking.professional.lastName }}&background=0f766e&color=fff&size=60'"
+                >
+
+                <!-- Booking info -->
+                <div class="booking-info">
+                    <div style="font-weight:700;color:var(--text);margin-bottom:2px;">
+                        {{ booking.professional.firstName }} {{ booking.professional.lastName }}
+                    </div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:6px;">
+                        {{ booking.professional.category.name }}
+                    </div>
+                    <div style="font-size:0.88rem;color:var(--text);display:flex;flex-wrap:wrap;gap:0.75rem;">
+                        <span><i class="fas fa-calendar" aria-hidden="true"></i> {{ booking.bookingDate|date('d/m/Y') }}</span>
+                        <span><i class="fas fa-clock" aria-hidden="true"></i> {{ booking.bookingTime|date('H:i') }}</span>
+                        <span><i class="fas fa-tools" aria-hidden="true"></i> {{ booking.service.name }}</span>
+                        <span><i class="fas fa-tag" aria-hidden="true"></i> {{ booking.totalPrice }} dt</span>
+                    </div>
+                </div>
+
+                <!-- Status + actions -->
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem;flex-shrink:0;">
+                    <span class="booking-status-badge status-{{ booking.status }}">
+                        {% if booking.status == 'pending' %}⏳ En attente
+                        {% elseif booking.status == 'confirmed' %}✅ Confirmée
+                        {% elseif booking.status == 'completed' %}🎉 Terminée
+                        {% else %}❌ Annulée{% endif %}
+                    </span>
+                    {% if booking.status == 'pending' %}
+                        <form method="POST" action="{{ path('booking_cancel', {id: booking.id}) }}" onsubmit="return confirm('Annuler cette réservation ?')">
+                            <button type="submit" class="btn-outline" style="padding:6px 14px;font-size:0.82rem;color:#dc2626;border-color:#dc2626;">
+                                Annuler
+                            </button>
+                        </form>
+                    {% elseif booking.status == 'confirmed' %}
+                        <a href="{{ path('professional_details', {id: booking.professional.id}) }}" class="btn-outline" style="padding:6px 14px;font-size:0.82rem;">
+                            Voir le pro
+                        </a>
+                    {% elseif booking.status == 'completed' %}
+                        <a href="{{ path('professional_details', {id: booking.professional.id}) }}#add-review-heading" class="btn-outline" style="padding:6px 14px;font-size:0.82rem;">
+                            Laisser un avis
+                        </a>
+                    {% elseif booking.status == 'cancelled' %}
+                        <a href="{{ path('professional_details', {id: booking.professional.id}) }}" class="btn-outline" style="padding:6px 14px;font-size:0.82rem;">
+                            Réserver à nouveau
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endmacro %}
+
+        <!-- Tab: All -->
+        <div class="tab-content" data-tab="all">
+            {% if grouped.all|length > 0 %}
+                {% for booking in grouped.all %}
+                    {{ _self.bookingCard(booking) }}
+                {% endfor %}
+            {% else %}
+                {% include 'user/_empty_bookings.html.twig' %}
+            {% endif %}
+        </div>
+
+        <!-- Tab: Pending -->
+        <div class="tab-content hidden" data-tab="pending">
+            {% if grouped.pending|length > 0 %}
+                {% for booking in grouped.pending %}
+                    {{ _self.bookingCard(booking) }}
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center;padding:3rem;color:var(--text-muted);">
+                    <i class="fas fa-clock" style="font-size:3rem;opacity:0.3;margin-bottom:1rem;display:block;" aria-hidden="true"></i>
+                    <p>Aucune réservation en attente</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab: Confirmed -->
+        <div class="tab-content hidden" data-tab="confirmed">
+            {% if grouped.confirmed|length > 0 %}
+                {% for booking in grouped.confirmed %}
+                    {{ _self.bookingCard(booking) }}
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center;padding:3rem;color:var(--text-muted);">
+                    <i class="fas fa-check-circle" style="font-size:3rem;opacity:0.3;margin-bottom:1rem;display:block;" aria-hidden="true"></i>
+                    <p>Aucune réservation confirmée</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab: Completed -->
+        <div class="tab-content hidden" data-tab="completed">
+            {% if grouped.completed|length > 0 %}
+                {% for booking in grouped.completed %}
+                    {{ _self.bookingCard(booking) }}
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center;padding:3rem;color:var(--text-muted);">
+                    <i class="fas fa-flag-checkered" style="font-size:3rem;opacity:0.3;margin-bottom:1rem;display:block;" aria-hidden="true"></i>
+                    <p>Aucune réservation terminée</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab: Cancelled -->
+        <div class="tab-content hidden" data-tab="cancelled">
+            {% if grouped.cancelled|length > 0 %}
+                {% for booking in grouped.cancelled %}
+                    {{ _self.bookingCard(booking) }}
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center;padding:3rem;color:var(--text-muted);">
+                    <i class="fas fa-times-circle" style="font-size:3rem;opacity:0.3;margin-bottom:1rem;display:block;" aria-hidden="true"></i>
+                    <p>Aucune réservation annulée</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

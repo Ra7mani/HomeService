@@ -1,0 +1,164 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact{% endblock %}
+{% block description %}Contactez l'équipe HomeService pour toute question ou demande d'information.{% endblock %}
+{% block navbar_class %}navbar-inner{% endblock %}
+
+{% block content %}
+
+    <!-- ================================================
+         PAGE HERO
+         ================================================ -->
+    <header class="page-hero">
+        <div class="container">
+            <h1>Contactez-nous</h1>
+            <p>Une question ? Notre équipe est disponible pour vous répondre rapidement.</p>
+
+            <nav aria-label="Fil d'Ariane" class="breadcrumb">
+                <span class="breadcrumb-item"><a href="{{ path('home') }}">Accueil</a></span>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span class="breadcrumb-item active" aria-current="page">Contact</span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================================================
+         CONTACT LAYOUT
+         ================================================ -->
+    <div class="contact-page">
+        <div class="container">
+            <div class="contact-layout">
+
+                <!-- ── LEFT — Symfony Form ── -->
+                <div class="animate-left">
+                    <div class="contact-form-wrap">
+                        <h2>Envoyez-nous un message</h2>
+                        <p>Remplissez le formulaire ci-dessous et nous vous répondrons sous 24 heures.</p>
+
+                        <!-- Flash success messages -->
+                        {% for msg in app.flashes('success') %}
+                            <div class="flash-success" role="alert">
+                                <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                {{ msg }}
+                            </div>
+                        {% endfor %}
+
+                        {{ form_start(form, {attr: {novalidate: 'novalidate', id: 'contactForm'}}) }}
+
+                        <div class="form-row-group">
+                            <!-- Nom -->
+                            <div class="form-floating-group">
+                                {{ form_widget(form.nom, {attr: {class: 'form-control', id: 'contact_nom'}}) }}
+                                <label for="contact_nom">{{ form.nom.vars.label }} <span style="color:#ef4444;">*</span></label>
+                                {{ form_errors(form.nom) }}
+                            </div>
+
+                            <!-- Email -->
+                            <div class="form-floating-group">
+                                {{ form_widget(form.email, {attr: {class: 'form-control', id: 'contact_email'}}) }}
+                                <label for="contact_email">{{ form.email.vars.label }} <span style="color:#ef4444;">*</span></label>
+                                {{ form_errors(form.email) }}
+                            </div>
+                        </div>
+
+                        <div class="form-row-group">
+                            <!-- Téléphone -->
+                            <div class="form-floating-group">
+                                {{ form_widget(form.telephone, {attr: {class: 'form-control', id: 'contact_telephone'}}) }}
+                                <label for="contact_telephone">{{ form.telephone.vars.label }}</label>
+                                {{ form_errors(form.telephone) }}
+                            </div>
+
+                            <!-- Sujet -->
+                            <div class="form-floating-group">
+                                {{ form_widget(form.sujet, {attr: {class: 'form-control', id: 'contact_sujet'}}) }}
+                                <label for="contact_sujet">{{ form.sujet.vars.label }} <span style="color:#ef4444;">*</span></label>
+                                {{ form_errors(form.sujet) }}
+                            </div>
+                        </div>
+
+                        <!-- Message -->
+                        <div class="form-floating-group">
+                            {{ form_widget(form.message, {attr: {class: 'form-control', id: 'contact_message'}}) }}
+                            <label for="contact_message">{{ form.message.vars.label }} <span style="color:#ef4444;">*</span></label>
+                            {{ form_errors(form.message) }}
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit" class="form-submit-btn" id="submitBtn">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                            Envoyer le message
+                        </button>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+
+                <!-- ── RIGHT — Contact info ── -->
+                <div class="contact-info-wrap animate-right">
+                    <h2 class="contact-info-title">Nos coordonnées</h2>
+                    <p class="contact-info-subtitle">Plusieurs façons de nous joindre selon vos préférences.</p>
+
+                    <article class="contact-info-card">
+                        <div class="contact-info-icon" aria-hidden="true">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-info-text">
+                            <h4>Adresse</h4>
+                            <p>123 Avenue Habib Bourguiba<br>1001 Tunis, Tunisie</p>
+                        </div>
+                    </article>
+
+                    <article class="contact-info-card">
+                        <div class="contact-info-icon" aria-hidden="true">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="contact-info-text">
+                            <h4>Téléphone</h4>
+                            <p>+216 71 000 000<br>Lun–Ven, 8h–18h</p>
+                        </div>
+                    </article>
+
+                    <article class="contact-info-card">
+                        <div class="contact-info-icon" aria-hidden="true">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="contact-info-text">
+                            <h4>Email</h4>
+                            <p>contact@homeservice.tn<br>Réponse sous 24h</p>
+                        </div>
+                    </article>
+
+                    <article class="contact-info-card">
+                        <div class="contact-info-icon" aria-hidden="true">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="contact-info-text">
+                            <h4>Horaires d'ouverture</h4>
+                            <p>Lundi – Vendredi : 8h – 18h<br>Samedi : 9h – 13h</p>
+                        </div>
+                    </article>
+
+                    <!-- Map placeholder -->
+                    <div class="map-placeholder" role="img" aria-label="Emplacement de la carte">
+                        <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                        <span style="font-size:0.88rem;">Tunis, Tunisie</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+/* Loading state on form submit */
+document.getElementById('contactForm').addEventListener('submit', function () {
+    var btn = document.getElementById('submitBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours...';
+    btn.disabled = true;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,282 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+{% block description %}Trouvez des professionnels qualifiés à domicile : plomberie, électricité, mécanique, ménage et bien plus.{% endblock %}
+
+{% block content %}
+
+    <!-- ================================================
+         HERO SECTION
+         ================================================ -->
+    <section class="hero" aria-labelledby="hero-heading">
+        <div class="container">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+
+                <!-- Text content -->
+                <div>
+                    <h1 id="hero-heading" class="hero-animate-1">
+                        Trouvez le <span>professionnel parfait</span> pour vos besoins à domicile
+                    </h1>
+
+                    <p class="hero-subtitle hero-animate-2">
+                        Plomberie, électricité, mécanique, ménage et bien plus. Des milliers de professionnels qualifiés à votre service.
+                    </p>
+
+                    <!-- Live search bar -->
+                    <div class="hero-search hero-animate-3" style="position:relative;">
+                        <input
+                            type="text"
+                            id="hero-search"
+                            class="search-input"
+                            placeholder="Quel service recherchez-vous ?"
+                            aria-label="Rechercher un professionnel"
+                            autocomplete="off"
+                        >
+                        <button type="button" class="search-btn" onclick="window.location.href='{{ path('professional_list') }}?q='+document.getElementById('hero-search').value">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            Rechercher
+                        </button>
+                        <div id="search-results" class="search-dropdown hidden"></div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="hero-stats hero-animate-4">
+                        <div class="stat">
+                            <span class="stat-number">{{ stats.professionals }}+</span>
+                            <span class="stat-label">Professionnels</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">{{ stats.categories }}+</span>
+                            <span class="stat-label">Catégories</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">4,8/5</span>
+                            <span class="stat-label">Note moyenne</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero image -->
+                <div class="hero-image-wrap">
+                    <img
+                        src="{{ asset('assets/images/imagePlombier.png') }}"
+                        alt="Professionnel HomeService"
+                        loading="lazy"
+                        width="400"
+                        height="450"
+                    >
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll down arrow -->
+        <button class="scroll-down" aria-label="Défiler vers le bas">
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+        </button>
+    </section>
+
+    <!-- ================================================
+         SERVICE CATEGORIES
+         ================================================ -->
+    <section class="services" id="service" aria-labelledby="services-heading">
+        <div class="container">
+            <div class="section-title">
+                <h2 id="services-heading">Nos <span>Services Populaires</span></h2>
+                <p>Découvrez nos services les plus demandés par nos clients</p>
+            </div>
+
+            <div class="grid-4" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                {% for category in categories %}
+                    <a href="{{ path('professional_list', {'category': category.slug}) }}"
+                       class="service-card animate"
+                       style="text-decoration:none;display:block;border-top:3px solid {{ category.color }};">
+                        <div class="service-image" style="font-size:2.5rem;display:flex;align-items:center;justify-content:center;height:80px;background:{{ category.color }}18;">
+                            {{ category.icon }}
+                        </div>
+                        <div class="service-content">
+                            <h3 class="service-title" style="color:var(--text);">{{ category.name }}</h3>
+                            <p class="service-description" style="font-size:0.82rem;">{{ category.description }}</p>
+                            <div class="service-footer">
+                                <span class="service-price" style="color:{{ category.color }};font-weight:600;">Explorer →</span>
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================
+         HOW IT WORKS
+         ================================================ -->
+    <section class="how-it-works" id="comment-ca-marche" aria-labelledby="how-heading">
+        <div class="container">
+            <div class="section-title">
+                <h2 id="how-heading">Comment <span>ça marche</span></h2>
+                <p>Trois étapes simples pour obtenir le service dont vous avez besoin</p>
+            </div>
+
+            <div class="grid-3">
+                <article class="step animate">
+                    <div class="step-number" aria-hidden="true">1</div>
+                    <div class="step-icon"><i class="fas fa-search" aria-hidden="true"></i></div>
+                    <h3 class="step-title">Trouvez un service</h3>
+                    <p class="step-description">Recherchez le service dont vous avez besoin et précisez votre localisation.</p>
+                </article>
+
+                <article class="step animate">
+                    <div class="step-number" aria-hidden="true">2</div>
+                    <div class="step-icon"><i class="fas fa-user-check" aria-hidden="true"></i></div>
+                    <h3 class="step-title">Choisissez un pro</h3>
+                    <p class="step-description">Consultez les profils, avis et tarifs des professionnels disponibles.</p>
+                </article>
+
+                <article class="step animate">
+                    <div class="step-number" aria-hidden="true">3</div>
+                    <div class="step-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></div>
+                    <h3 class="step-title">Planifiez l'intervention</h3>
+                    <p class="step-description">Prenez rendez-vous et confirmez votre demande en quelques clics.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================
+         FEATURED PROFESSIONALS
+         ================================================ -->
+    <section style="padding: 5rem 0; background: var(--bg);" aria-labelledby="pros-heading">
+        <div class="container">
+            <div class="section-title">
+                <h2 id="pros-heading">Nos <span>Professionnels en vedette</span></h2>
+                <p>Découvrez des professionnels hautement notés par notre communauté</p>
+            </div>
+
+            <div class="professionals-grid" style="grid-template-columns: repeat(3, 1fr);">
+                {% for pro in featured_professionals %}
+                    {% set avgRating = pro.averageRating %}
+                    <article class="pro-card animate">
+                        <div class="pro-card-img">
+                            <img src="{{ pro.photo }}" alt="Photo de {{ pro.firstName }}" loading="lazy" width="300" height="200">
+                            <div class="pro-card-availability {{ pro.isAvailable ? 'available' : 'unavailable' }}" aria-label="{{ pro.isAvailable ? 'Disponible' : 'Indisponible' }}">
+                                <i class="fas fa-circle" style="font-size:0.5rem;" aria-hidden="true"></i>
+                                {{ pro.isAvailable ? 'Disponible' : 'Indisponible' }}
+                            </div>
+                        </div>
+                        <div class="pro-card-body">
+                            <div class="pro-card-badge">
+                                <span class="badge badge-super-pro">{{ pro.category.name }}</span>
+                                {% if pro.isVerified %}
+                                    <i class="fas fa-check-circle text-primary" style="color:var(--primary);margin-left:0.4rem;" title="Professionnel vérifié" aria-label="Vérifié"></i>
+                                {% endif %}
+                            </div>
+                            <h3 class="pro-card-name">{{ pro.firstName }} {{ pro.lastName }}</h3>
+
+                            <div class="pro-card-rating">
+                                <span class="stars" aria-label="Note : {{ avgRating }}/5">
+                                    {% set full = avgRating|round(0, 'floor') %}
+                                    {% for i in 1..5 %}
+                                        {% if i <= full %}<i class="fas fa-star" aria-hidden="true"></i>
+                                        {% elseif i == full + 1 and avgRating - full >= 0.5 %}<i class="fas fa-star-half-alt" aria-hidden="true"></i>
+                                        {% else %}<i class="far fa-star" aria-hidden="true"></i>{% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span>{{ avgRating }} <span class="text-muted">({{ pro.reviews|length }} avis)</span></span>
+                            </div>
+
+                            <div class="pro-card-meta">
+                                <div class="pro-card-meta-item">
+                                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                    {{ pro.city }}
+                                </div>
+                                <div class="pro-card-meta-item">
+                                    <i class="fas fa-briefcase" aria-hidden="true"></i>
+                                    {{ pro.experienceYears }} ans
+                                </div>
+                            </div>
+
+                            <div class="pro-card-footer">
+                                <div class="pro-card-price">
+                                    {{ pro.priceMin }}–{{ pro.priceMax }} <abbr title="dinars tunisiens">dt</abbr>/h
+                                </div>
+                                <a href="{{ path('professional_details', {id: pro.id}) }}" class="btn-primary">
+                                    Voir le profil
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% else %}
+                    <p style="color:var(--text-muted);text-align:center;grid-column:1/-1;">Aucun professionnel disponible pour le moment.</p>
+                {% endfor %}
+            </div>
+
+            <div style="text-align:center; margin-top:2.5rem;">
+                <a href="{{ path('professional_list') }}" class="btn-outline">
+                    <i class="fas fa-users" aria-hidden="true"></i>
+                    Voir tous les professionnels
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================
+         TESTIMONIALS
+         ================================================ -->
+    <section class="testimonials" id="avis" aria-labelledby="testimonials-heading">
+        <div class="container">
+            <div class="section-title">
+                <h2 id="testimonials-heading">Ce que disent <span>nos clients</span></h2>
+                <p>Découvrez les expériences de nos clients satisfaits</p>
+            </div>
+
+            <div class="grid-3">
+                <article class="testimonial-card animate">
+                    <p class="testimonial-text">"J'ai trouvé un électricien en moins de 10 minutes. Intervention rapide et professionnelle. Je recommande !"</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar" aria-hidden="true">AK</div>
+                        <div class="author-info">
+                            <h4>Abyr Khemiri</h4>
+                            <p>Bizerte</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="testimonial-card animate">
+                    <p class="testimonial-text">"Service impeccable ! Le plombier est arrivé à l'heure, très compétent et le tarif était transparent."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar" aria-hidden="true">ML</div>
+                        <div class="author-info">
+                            <h4>Malek Lassouad</h4>
+                            <p>Sousse</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="testimonial-card animate">
+                    <p class="testimonial-text">"Plateforme intuitive et professionnels de qualité. J'utilise régulièrement HomeService pour mes besoins."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar" aria-hidden="true">AJ</div>
+                        <div class="author-info">
+                            <h4>Ahmed Jemai</h4>
+                            <p>Monastir</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================
+         CTA SECTION
+         ================================================ -->
+    <section class="cta-section" aria-labelledby="cta-heading">
+        <div class="container">
+            <h2 id="cta-heading">Prêt à trouver le professionnel qu'il vous faut ?</h2>
+            <p>Rejoignez des milliers de clients satisfaits et trouvez le service parfait pour vos besoins</p>
+            <a href="{{ path('professional_list') }}" class="btn-cta">
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                Commencer maintenant
+            </a>
+        </div>
+    </section>
+
+{% endblock %}

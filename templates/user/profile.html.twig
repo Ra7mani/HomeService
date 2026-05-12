@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil{% endblock %}
+{% block navbar_class %}navbar-inner{% endblock %}
+
+{% block content %}
+<div class="user-layout">
+
+    <!-- ── Sidebar ── -->
+    {% include 'user/_sidebar.html.twig' with {active: 'profile'} %}
+
+    <!-- ── Main content ── -->
+    <div>
+
+        <!-- Profile info card -->
+        <div class="settings-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+                <h2 style="font-size:var(--text-xl);font-weight:700;color:var(--text);margin:0;">Mes informations</h2>
+                <a href="{{ path('user_profile_edit') }}" class="btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;">
+                    <i class="fas fa-edit" aria-hidden="true"></i> Modifier mon profil
+                </a>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 2rem;">
+                <div>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Prénom</p>
+                    <p style="font-weight:600;color:var(--text);">{{ user.firstName }}</p>
+                </div>
+                <div>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Nom</p>
+                    <p style="font-weight:600;color:var(--text);">{{ user.lastName }}</p>
+                </div>
+                <div>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Email</p>
+                    <p style="font-weight:600;color:var(--text);">{{ user.email }}</p>
+                </div>
+                <div>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Téléphone</p>
+                    <p style="font-weight:600;color:var(--text);">{{ user.phone ?? '—' }}</p>
+                </div>
+                <div>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Ville</p>
+                    <p style="font-weight:600;color:var(--text);">{{ user.city ?? '—' }}</p>
+                </div>
+                <div>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Membre depuis</p>
+                    <p style="font-weight:600;color:var(--text);">{{ user.createdAt|date('d/m/Y') }}</p>
+                </div>
+                {% if user.bio %}
+                    <div style="grid-column:1/-1;">
+                        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Bio</p>
+                        <p style="font-weight:400;color:var(--text);line-height:1.6;">{{ user.bio }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Statistics card -->
+        <div class="settings-card">
+            <h3>Mes statistiques</h3>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
+                <div style="text-align:center;padding:1.5rem;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);">
+                    <div style="font-size:2rem;font-weight:800;color:var(--primary);">{{ booking_count }}</div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">Total réservations</div>
+                </div>
+                <div style="text-align:center;padding:1.5rem;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);">
+                    <div style="font-size:2rem;font-weight:800;color:#059669;">{{ confirmed_count }}</div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">Confirmées</div>
+                </div>
+                <div style="text-align:center;padding:1.5rem;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);">
+                    <div style="font-size:2rem;font-weight:800;color:#f59e0b;">{{ review_count }}</div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">Avis laissés</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Professionnels{% endblock %}
+{% block description %}Trouvez des professionnels qualifiés près de chez vous. Filtrez par service, ville et tarif.{% endblock %}
+{% block navbar_class %}navbar-inner{% endblock %}
+
+{% block content %}
+
+    <!-- ================================================
+         PAGE HERO
+         ================================================ -->
+    <header class="page-hero">
+        <div class="container">
+            <h1>Trouvez le professionnel parfait</h1>
+            <p>Des milliers de professionnels qualifiés près de chez vous. Comparez les avis, les prix et contactez en quelques clics.</p>
+
+            <nav aria-label="Fil d'Ariane" class="breadcrumb">
+                <span class="breadcrumb-item"><a href="{{ path('home') }}">Accueil</a></span>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span class="breadcrumb-item active" aria-current="page">Professionnels</span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================================================
+         FILTERS
+         ================================================ -->
+    <section style="padding: 2.5rem 0 0;" aria-label="Filtres">
+        <div class="container">
+            <form action="{{ path('professional_list') }}" method="get" class="filters-section">
+                <div class="filters-row">
+
+                    <!-- Search -->
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-search">Recherche</label>
+                        <div class="search-icon-wrap">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input
+                                type="text"
+                                id="filter-search"
+                                name="q"
+                                class="filter-input"
+                                placeholder="Nom ou service..."
+                                value="{{ filters.query ?? '' }}"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-category">Service</label>
+                        <select id="filter-category" name="category" class="filter-select">
+                            <option value="">Tous les services</option>
+                            {% for category in categories %}
+                                <option value="{{ category.slug }}"
+                                    {{ filters.category == category.slug ? 'selected' : '' }}>
+                                    {{ category.icon }} {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- City -->
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-city">Ville</label>
+                        <input
+                            type="text"
+                            id="filter-city"
+                            name="city"
+                            class="filter-input"
+                            placeholder="Tunis, Sousse..."
+                            value="{{ filters.city ?? '' }}"
+                        >
+                    </div>
+
+                    <!-- Rating -->
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-rating">Note min.</label>
+                        <select id="filter-rating" name="rating" class="filter-select">
+                            <option value="">Toute note</option>
+                            <option value="4" {{ filters.rating == '4' ? 'selected' : '' }}>4★ et plus</option>
+                            <option value="3" {{ filters.rating == '3' ? 'selected' : '' }}>3★ et plus</option>
+                        </select>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-price">Prix max</label>
+                        <select id="filter-price" name="price" class="filter-select">
+                            <option value="">Tous les prix</option>
+                            <option value="30" {{ filters.price == '30' ? 'selected' : '' }}>30 dt/h max</option>
+                            <option value="50" {{ filters.price == '50' ? 'selected' : '' }}>50 dt/h max</option>
+                            <option value="75" {{ filters.price == '75' ? 'selected' : '' }}>75 dt/h max</option>
+                        </select>
+                    </div>
+
+                    <!-- Sort -->
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-sort">Trier par</label>
+                        <select id="filter-sort" name="sort" class="filter-select">
+                            <option value="verified" {{ filters.sort == 'verified' ? 'selected' : '' }}>Recommandés</option>
+                            <option value="rating" {{ filters.sort == 'rating' ? 'selected' : '' }}>Mieux notés</option>
+                            <option value="price_asc" {{ filters.sort == 'price_asc' ? 'selected' : '' }}>Prix croissant</option>
+                            <option value="price_desc" {{ filters.sort == 'price_desc' ? 'selected' : '' }}>Prix décroissant</option>
+                            <option value="newest" {{ filters.sort == 'newest' ? 'selected' : '' }}>Récents</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="filter-group" style="justify-content:flex-end;">
+                        <label class="filter-label" style="visibility:hidden;">&nbsp;</label>
+                        <button type="submit" class="btn-filter">
+                            <i class="fas fa-filter" aria-hidden="true"></i>
+                            Filtrer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active filters + reset -->
+                {% set hasFilters = filters.query or filters.category or filters.city or filters.rating or filters.price %}
+                {% if hasFilters %}
+                    <div class="active-filters">
+                        {% if filters.query %}
+                            <span class="filter-tag">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                "{{ filters.query }}"
+                                <a href="{{ path('professional_list', filters|merge({q: ''})) }}" class="remove" aria-label="Supprimer">×</a>
+                            </span>
+                        {% endif %}
+                        {% if filters.category %}
+                            <span class="filter-tag">
+                                <i class="fas fa-tools" aria-hidden="true"></i>
+                                {{ filters.category }}
+                                <a href="{{ path('professional_list', filters|merge({category: ''})) }}" class="remove" aria-label="Supprimer">×</a>
+                            </span>
+                        {% endif %}
+                        {% if filters.city %}
+                            <span class="filter-tag">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                {{ filters.city }}
+                                <a href="{{ path('professional_list', filters|merge({city: ''})) }}" class="remove" aria-label="Supprimer">×</a>
+                            </span>
+                        {% endif %}
+                        {% if filters.price %}
+                            <span class="filter-tag">
+                                <i class="fas fa-tag" aria-hidden="true"></i>
+                                Max {{ filters.price }} dt/h
+                                <a href="{{ path('professional_list', filters|merge({price: ''})) }}" class="remove" aria-label="Supprimer">×</a>
+                            </span>
+                        {% endif %}
+                        <a href="{{ path('professional_list') }}" style="font-size:0.82rem;color:var(--text-muted);align-self:center;">
+                            Effacer tout
+                        </a>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </section>
+
+    <!-- ================================================
+         PROFESSIONALS GRID
+         ================================================ -->
+    <section style="padding: 1.5rem 0 4rem;" aria-label="Liste des professionnels">
+        <div class="container">
+
+            <p class="results-count">
+                <strong>{{ professionals|length }}</strong>
+                professionnel{{ professionals|length > 1 ? 's' : '' }} trouvé{{ professionals|length > 1 ? 's' : '' }}
+            </p>
+
+            {% if professionals|length > 0 %}
+                <div class="professionals-grid">
+                    {% for pro in professionals %}
+                        {% set avgRating = pro.averageRating %}
+                        <article class="pro-card animate">
+                            <div class="pro-card-img">
+                                <img src="{{ pro.photo }}" alt="Photo de {{ pro.firstName }}" loading="lazy" width="300" height="200">
+                                <div class="pro-card-availability {{ pro.isAvailable ? 'available' : 'unavailable' }}">
+                                    <i class="fas fa-circle" style="font-size:0.5rem;" aria-hidden="true"></i>
+                                    {{ pro.isAvailable ? 'Disponible' : 'Indisponible' }}
+                                </div>
+                            </div>
+                            <div class="pro-card-body">
+                                <div class="pro-card-badge">
+                                    <span class="badge badge-super-pro">{{ pro.category.name }}</span>
+                                    {% if pro.isVerified %}
+                                        <i class="fas fa-check-circle" style="color:var(--primary);margin-left:0.4rem;" title="Vérifié" aria-label="Professionnel vérifié"></i>
+                                    {% endif %}
+                                </div>
+
+                                <h3 class="pro-card-name">{{ pro.firstName }} {{ pro.lastName }}</h3>
+
+                                <div class="pro-card-rating">
+                                    <span class="stars" aria-label="Note {{ avgRating }}/5">
+                                        {% set full = avgRating|round(0, 'floor') %}
+                                        {% for i in 1..5 %}
+                                            {% if i <= full %}<i class="fas fa-star" aria-hidden="true"></i>
+                                            {% elseif i == full + 1 and avgRating - full >= 0.5 %}<i class="fas fa-star-half-alt" aria-hidden="true"></i>
+                                            {% else %}<i class="far fa-star" aria-hidden="true"></i>{% endif %}
+                                        {% endfor %}
+                                    </span>
+                                    <span>{{ avgRating }} <span class="text-muted">({{ pro.reviews|length }} avis)</span></span>
+                                </div>
+
+                                <div class="pro-card-meta">
+                                    <div class="pro-card-meta-item">
+                                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                        {{ pro.city }}
+                                    </div>
+                                    <div class="pro-card-meta-item">
+                                        <i class="fas fa-briefcase" aria-hidden="true"></i>
+                                        {{ pro.experienceYears }} ans d'expérience
+                                    </div>
+                                </div>
+
+                                <div class="pro-card-footer">
+                                    <div class="pro-card-price">
+                                        {{ pro.priceMin }}–{{ pro.priceMax }} <abbr title="dinars tunisiens">dt</abbr>/h
+                                    </div>
+                                    <a href="{{ path('professional_details', {id: pro.id}) }}" class="btn-primary">
+                                        Voir le profil
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state animate">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <h3>Aucun professionnel trouvé</h3>
+                    <p>Essayez de modifier vos filtres ou d'élargir votre recherche.</p>
+                    <a href="{{ path('professional_list') }}" class="btn-primary" style="margin-top:1.25rem;display:inline-flex;">
+                        <i class="fas fa-redo" aria-hidden="true"></i>
+                        Voir tous les professionnels
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% endblock %}

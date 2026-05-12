@@ -1,0 +1,312 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ professional.firstName }} {{ professional.lastName }}{% endblock %}
+{% block description %}{{ professional.firstName }} {{ professional.lastName }}, {{ professional.category.name }} à {{ professional.city }}. {{ professional.reviews|length }} avis clients.{% endblock %}
+{% block navbar_class %}navbar-inner{% endblock %}
+
+{% block content %}
+
+    {% set avgRating = professional.averageRating %}
+
+    <!-- ================================================
+         PROFILE HERO
+         ================================================ -->
+    <header class="profile-hero">
+        <div class="container">
+            <nav aria-label="Fil d'Ariane" class="breadcrumb" style="margin-bottom:1.5rem;">
+                <span class="breadcrumb-item"><a href="{{ path('home') }}">Accueil</a></span>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span class="breadcrumb-item"><a href="{{ path('professional_list') }}">Professionnels</a></span>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span class="breadcrumb-item active" aria-current="page">{{ professional.firstName }} {{ professional.lastName }}</span>
+            </nav>
+
+            <div class="profile-hero-content">
+                <!-- Avatar -->
+                <div class="profile-avatar">
+                    <img src="{{ professional.photo }}" alt="Photo de {{ professional.firstName }}" loading="lazy" width="120" height="120">
+                </div>
+
+                <!-- Info -->
+                <div class="profile-info">
+                    <span class="badge badge-super-pro" style="margin-bottom:0.6rem;display:inline-block;">{{ professional.category.name }}</span>
+                    {% if professional.isVerified %}
+                        <i class="fas fa-check-circle" style="color:rgba(255,255,255,0.9);margin-left:0.4rem;" title="Vérifié" aria-label="Professionnel vérifié"></i>
+                    {% endif %}
+                    <h1>{{ professional.firstName }} {{ professional.lastName }}</h1>
+
+                    <div class="profile-meta">
+                        <span class="profile-meta-item">
+                            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                            {{ professional.city }}
+                        </span>
+                        <span class="profile-meta-item">
+                            <span class="stars" aria-label="Note {{ avgRating }}/5" style="display:inline-flex;">
+                                {% set full = avgRating|round(0, 'floor') %}
+                                {% for i in 1..5 %}
+                                    {% if i <= full %}<i class="fas fa-star" aria-hidden="true"></i>
+                                    {% elseif i == full + 1 and avgRating - full >= 0.5 %}<i class="fas fa-star-half-alt" aria-hidden="true"></i>
+                                    {% else %}<i class="far fa-star" aria-hidden="true"></i>{% endif %}
+                                {% endfor %}
+                            </span>
+                            {{ avgRating }} ({{ reviews|length }} avis)
+                        </span>
+                        <span class="profile-meta-item">
+                            <i class="fas fa-briefcase" aria-hidden="true"></i>
+                            {{ professional.experienceYears }} ans d'expérience
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================
+         TWO-COLUMN LAYOUT
+         ================================================ -->
+    <div class="details-page">
+        <div class="container">
+            <div class="details-layout">
+
+                <!-- ── LEFT COLUMN ── -->
+                <div class="details-main">
+
+                    <!-- About -->
+                    <section class="details-card animate" aria-labelledby="about-heading">
+                        <h2 id="about-heading"><i class="fas fa-user" aria-hidden="true"></i> À propos</h2>
+                        <p style="color:var(--text-muted);line-height:1.75;">{{ professional.bio }}</p>
+                    </section>
+
+                    <!-- Services offered -->
+                    <section class="details-card animate" aria-labelledby="services-heading">
+                        <h2 id="services-heading"><i class="fas fa-list-check" aria-hidden="true"></i> Services proposés</h2>
+                        {% if services|length > 0 %}
+                            <div class="services-list">
+                                {% for service in services %}
+                                    <div class="service-item">
+                                        <div class="service-item-left">
+                                            <div class="service-item-icon">
+                                                <i class="fas fa-check" aria-hidden="true"></i>
+                                            </div>
+                                            <div>
+                                                <span class="service-item-name">{{ service.name }}</span>
+                                                <span style="font-size:0.78rem;color:var(--text-muted);display:block;">{{ service.duration }} min</span>
+                                            </div>
+                                        </div>
+                                        <span class="service-item-price">{{ service.price }} dt</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p style="color:var(--text-muted);font-style:italic;">Aucun service renseigné.</p>
+                        {% endif %}
+                    </section>
+
+                    <!-- Reviews -->
+                    <section class="details-card animate" aria-labelledby="reviews-heading">
+                        <h2 id="reviews-heading">
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            Avis clients
+                            <span style="font-size:0.85rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem;">({{ reviews|length }} avis)</span>
+                        </h2>
+
+                        {% if reviews|length > 0 %}
+                            <div class="reviews-list">
+                                {% for review in reviews %}
+                                    <article class="review-card animate">
+                                        <div class="review-header">
+                                            <div class="review-avatar" aria-hidden="true">
+                                                {{ review.user.firstName|first|upper }}{{ review.user.lastName|first|upper }}
+                                            </div>
+                                            <div class="review-author">
+                                                <strong>{{ review.user.firstName }} {{ review.user.lastName }}</strong>
+                                                <span>{{ review.createdAt|date('d/m/Y') }}</span>
+                                            </div>
+                                            <span class="stars" aria-label="Note {{ review.rating }}/5">
+                                                {% for i in 1..5 %}
+                                                    {% if i <= review.rating %}<i class="fas fa-star" aria-hidden="true"></i>
+                                                    {% else %}<i class="far fa-star" aria-hidden="true"></i>{% endif %}
+                                                {% endfor %}
+                                            </span>
+                                        </div>
+                                        <p class="review-text">{{ review.comment }}</p>
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p style="color:var(--text-muted);font-style:italic;">Aucun avis pour le moment.</p>
+                        {% endif %}
+                    </section>
+
+                    <!-- Add review form -->
+                    {% if app.user %}
+                        <section class="details-card animate" aria-labelledby="add-review-heading">
+                            <h2 id="add-review-heading"><i class="fas fa-pen" aria-hidden="true"></i> Laisser un avis</h2>
+                            <form method="POST" action="{{ path('review_create') }}" class="review-form">
+                                <input type="hidden" name="professional_id" value="{{ professional.id }}">
+                                <div class="star-rating-input" style="margin-bottom:1rem;">
+                                    {% for i in range(5, 1, -1) %}
+                                        <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {{ i == 5 ? 'checked' : '' }}>
+                                        <label for="star{{ i }}" title="{{ i }} étoile{{ i > 1 ? 's' : '' }}">★</label>
+                                    {% endfor %}
+                                </div>
+                                <textarea name="comment" class="form-control" placeholder="Partagez votre expérience avec ce professionnel..." rows="3" required style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;font-size:0.95rem;resize:vertical;margin-bottom:1rem;"></textarea>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                                    Publier mon avis
+                                </button>
+                            </form>
+                        </section>
+                    {% endif %}
+
+                </div>
+
+                <!-- ── RIGHT COLUMN — Sticky booking card ── -->
+                <aside>
+                    <div class="booking-card animate-right">
+                        <div class="booking-card-price">
+                            {{ professional.priceMin }}–{{ professional.priceMax }} <abbr title="dinars tunisiens">dt</abbr>/h
+                            <span>HT</span>
+                        </div>
+                        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">Tarif estimé — devis précis après évaluation</p>
+
+                        <hr class="booking-divider">
+
+                        <h3>Informations</h3>
+                        <ul class="booking-info-list">
+                            <li class="booking-info-item">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                {{ professional.city }}
+                            </li>
+                            <li class="booking-info-item">
+                                <i class="fas fa-clock" aria-hidden="true"></i>
+                                {{ professional.isAvailable ? 'Disponible maintenant' : 'Indisponible actuellement' }}
+                            </li>
+                            <li class="booking-info-item">
+                                <i class="fas fa-briefcase" aria-hidden="true"></i>
+                                {{ professional.experienceYears }} ans d'expérience
+                            </li>
+                            <li class="booking-info-item">
+                                <i class="fas fa-star" aria-hidden="true"></i>
+                                {{ avgRating }}/5 · {{ reviews|length }} avis
+                            </li>
+                            {% if professional.isVerified %}
+                                <li class="booking-info-item">
+                                    <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                                    Professionnel vérifié
+                                </li>
+                            {% endif %}
+                        </ul>
+
+                        <hr class="booking-divider">
+
+                        {% if app.user %}
+                            <form method="POST" action="{{ path('booking_create') }}" id="booking-form">
+                                <input type="hidden" name="professional_id" value="{{ professional.id }}">
+
+                                <div class="booking-field">
+                                    <label class="booking-label">
+                                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M20 6h-2.18c.07-.44.18-.88.18-1.36C18 2.99 16.52 2 15 2c-.88 0-1.65.4-2.15 1.02L12 4.21l-.85-1.19C10.65 2.4 9.88 2 9 2 7.48 2 6 2.99 6 4.64c0 .48.11.92.18 1.36H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/>
+                                        </svg>
+                                        Service
+                                    </label>
+                                    <select name="service_id" class="filter-select" style="width:100%;box-sizing:border-box;" required>
+                                        {% for service in services %}
+                                            <option value="{{ service.id }}">{{ service.name }} — {{ service.price }} dt</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Date picker -->
+                                <div class="booking-field">
+                                    <label class="booking-label">
+                                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M19 3h-1V1h-2v2H8V1H6v2H5C3.9 3 3 3.9 3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+                                        </svg>
+                                        Date
+                                    </label>
+                                    <input type="date"
+                                           name="date"
+                                           id="booking-date"
+                                           class="booking-date-input"
+                                           min="{{ 'now'|date('Y-m-d') }}"
+                                           value="{{ selected_date ?? '' }}"
+                                           required>
+                                </div>
+
+                                <!-- Time slots -->
+                                <div class="booking-field">
+                                    <label class="booking-label">
+                                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/>
+                                        </svg>
+                                        Créneau horaire
+                                    </label>
+
+                                    <div id="time-slots-container">
+                                        {% if available_slots is not empty %}
+                                            <div class="time-slots-grid">
+                                                {% for slot in available_slots %}
+                                                    <label class="time-slot-label {{ not slot.available ? 'slot-disabled' : '' }}">
+                                                        <input type="radio"
+                                                               name="time"
+                                                               value="{{ slot.time }}"
+                                                               {{ not slot.available ? 'disabled' : '' }}
+                                                               required>
+                                                        <span class="slot-text">{{ slot.time }}</span>
+                                                    </label>
+                                                {% endfor %}
+                                            </div>
+                                        {% elseif selected_date %}
+                                            <p class="slots-message slots-empty">
+                                                Aucun créneau disponible pour cette date.
+                                            </p>
+                                        {% else %}
+                                            <p class="slots-message slots-hint">
+                                                📅 Sélectionnez une date pour voir les créneaux disponibles
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="booking-field">
+                                    <label class="booking-label">
+                                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                                        </svg>
+                                        Notes (optionnel)
+                                    </label>
+                                    <textarea name="notes" placeholder="Décrivez votre besoin..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;font-size:0.9rem;resize:vertical;min-height:80px;box-sizing:border-box;"></textarea>
+                                </div>
+
+                                <button type="submit" class="btn-primary" style="width:100%;justify-content:center;">
+                                    <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                                    Réserver maintenant
+                                </button>
+                            </form>
+                        {% else %}
+                            <div style="text-align:center;">
+                                <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.9rem;">Connectez-vous pour réserver ce professionnel</p>
+                                <a href="{{ path('app_login') }}" class="btn-primary" style="width:100%;justify-content:center;display:flex;margin-bottom:0.75rem;">
+                                    <i class="fas fa-sign-in-alt" aria-hidden="true"></i>
+                                    Se connecter
+                                </a>
+                                <a href="{{ path('app_register') }}" class="btn-outline" style="width:100%;justify-content:center;display:flex;">
+                                    Créer un compte
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        <p style="font-size:0.78rem;color:var(--text-muted);text-align:center;margin-top:1rem;">
+                            <i class="fas fa-lock" aria-hidden="true"></i>
+                            Paiement sécurisé · Satisfait ou remboursé
+                        </p>
+                    </div>
+                </aside>
+
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
